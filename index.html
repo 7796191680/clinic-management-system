@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Appointment Booking</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        /* Navigation Bar CSS */
+        .navbar {
+            background-color: #2c3e50;
+            width: 100%;
+            padding: 15px 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin: 0 20px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+        .navbar a:hover {
+            color: #3498db;
+        }
+        /* Form CSS */
+        .form-container {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            width: 380px;
+            margin-top: 50px;
+        }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 25px; }
+        label { font-weight: 600; color: #34495e; display: block; margin-top: 15px; font-size: 14px; }
+        input { width: 100%; padding: 12px; margin-top: 8px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        input:focus { outline: none; border-color: #3498db; box-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
+        button { width: 100%; padding: 14px; background-color: #3498db; color: white; border: none; border-radius: 6px; margin-top: 25px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background-color 0.3s; }
+        button:hover { background-color: #2980b9; }
+        #message { color: #27ae60; text-align: center; margin-top: 20px; font-weight: bold; font-size: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <a href="index.html">Book Appointment</a>
+        <a href="admin.html">Admin Dashboard</a>
+    </div>
+
+    <div class="form-container">
+        <h2>Book an Appointment</h2>
+        <form id="appointmentForm">
+            <label for="name">Full Name:</label>
+            <input type="text" id="name" placeholder="e.g. John Doe" required>
+
+            <label for="phone">Phone Number:</label>
+            <input type="tel" id="phone" placeholder="e.g. 9876543210" pattern="[0-9]{10}" required>
+
+            <label for="date">Appointment Date:</label>
+            <input type="date" id="date" required>
+
+            <label for="time">Preferred Time:</label>
+            <input type="time" id="time" required>
+
+            <button type="submit">Confirm Appointment</button>
+        </form>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        document.getElementById('appointmentForm').addEventListener('submit', async function(event) {
+            event.preventDefault(); 
+            
+            // डेटा गोळा करणे
+            let appointmentData = {
+                name: document.getElementById('name').value,
+                phone: document.getElementById('phone').value,
+                date: document.getElementById('date').value,
+                time: document.getElementById('time').value
+            };
+
+            const messageElement = document.getElementById('message');
+            messageElement.innerText = "Processing...";
+            messageElement.style.color = "#3498db";
+
+            try {
+                // C# API ला डेटा पाठवणे (Fetch API वापरून)
+                const response = await fetch('http://localhost:5074/api/book', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(appointmentData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    messageElement.innerText = "Thank you! Your appointment is saved in SQL Server.";
+                    messageElement.style.color = "#27ae60";
+                    this.reset();
+                } else {
+                    messageElement.innerText = "Error: Could not save appointment.";
+                    messageElement.style.color = "#e74c3c";
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                messageElement.innerText = "Connection Failed: Is the C# API running?";
+                messageElement.style.color = "#e74c3c";
+            }
+
+            // मेसेज ४ सेकंदांनंतर काढून टाकणे
+            setTimeout(() => { messageElement.innerText = ""; }, 4000);
+        });
+    </script>
+
+</body>
+</html>
